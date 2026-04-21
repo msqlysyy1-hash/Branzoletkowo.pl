@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bransoletki Shop</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0b0c1a;
+color:white;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:12px;
+background:#12142a;
+position:sticky;
+top:0;
+}
+
+.nav{
+display:flex;
+gap:10px;
+}
+
+.nav button{
+background:none;
+border:none;
+color:white;
+cursor:pointer;
+font-weight:bold;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:15px;
+padding:20px;
+}
+
+.card{
+background:#1a1d35;
+padding:10px;
+border-radius:12px;
+cursor:pointer;
+}
+
+.img{
+width:100%;
+aspect-ratio:1/1;
+background:linear-gradient(45deg,#00d4ff,#ff4ecd);
+border-radius:10px;
+}
+
+button{
+padding:10px;
+width:100%;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:#00d4ff;
+font-weight:bold;
+margin-top:10px;
+}
+
+.modal{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,.7);
+justify-content:center;
+align-items:center;
+}
+
+.box{
+background:#151833;
+padding:20px;
+border-radius:12px;
+width:320px;
+}
+
+.smallBtn{
+background:#ff4ecd;
+margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+<div class="nav">
+<button onclick="openAccount()">Konto</button>
+<button onclick="openContact()">Kontakt</button>
+<button onclick="openReg()">Regulamin</button>
+</div>
+
+<div onclick="openCart()" style="cursor:pointer">
+🛒 <span id="count">0</span>
+</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- PRODUCT -->
+<div class="modal" id="product">
+<div class="box">
+<h3 id="pname"></h3>
+<button onclick="add()">Dodaj do koszyka</button>
+<button onclick="closeAll()">Zamknij</button>
+</div>
+</div>
+
+<!-- CART -->
+<div class="modal" id="cart">
+<div class="box">
+<h3>Koszyk</h3>
+<div id="list"></div>
+<button onclick="checkout()">Przejdź dalej</button>
+<button onclick="closeAll()">Zamknij</button>
+</div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="modal" id="checkout">
+<div class="box">
+<h3>Dane</h3>
+<input id="name" placeholder="Imię"><br><br>
+<input id="address" placeholder="Adres"><br><br>
+<input id="phone" placeholder="Telefon"><br><br>
+<button onclick="order()">Zamów przez Instagram</button>
+</div>
+</div>
+
+<!-- ACCOUNT -->
+<div class="modal" id="account">
+<div class="box">
+<h3>Konto</h3>
+<p id="accText">Nie zalogowano</p>
+<button onclick="login()">Zaloguj się</button>
+<button onclick="closeAll()">OK</button>
+</div>
+</div>
+
+<!-- CONTACT -->
+<div class="modal" id="contact">
+<div class="box">
+<h3>Kontakt</h3>
+<p>Gmail: Msqlysyy1@gmail.com</p>
+<button onclick="closeAll()">OK</button>
+</div>
+</div>
+
+<!-- REGULAMIN -->
+<div class="modal" id="reg">
+<div class="box">
+<h3>Regulamin</h3>
+<p>
+1. Zamówienia przez Instagram<br>
+2. Brak zwrotów<br>
+3. Realizacja 1-3 dni
+</p>
+<button onclick="closeAll()">OK</button>
+</div>
+</div>
+
+<script>
+
+let products=["Biało-Czerwona","Neon Róż","Ocean Blue","Ognista Czerwień","Galaktyczna"];
+
+let cart=JSON.parse(localStorage.getItem("cart")||"[]");
+let logged=localStorage.getItem("logged")||"false";
+let selected="";
+
+function save(){
+localStorage.setItem("cart",JSON.stringify(cart));
+localStorage.setItem("logged",logged);
+}
+
+function render(){
+document.getElementById("grid").innerHTML=
+products.map(p=>`
+<div class='card' onclick="openP('${p}')">
+<div class='img'></div>
+<h3>${p}</h3>
+<p>5 zł</p>
+</div>
+`).join("");
+update();
+}
+
+function update(){
+document.getElementById("count").innerText=cart.length;
+document.getElementById("accText").innerText=
+logged=="true" ? "Pomyślnie zalogowano ✔" : "Nie zalogowano";
+}
+
+render();
+
+function openP(p){
+selected=p;
+document.getElementById("pname").innerText=p;
+document.getElementById("product").style.display="flex";
+}
+
+function add(){
+cart.push(selected);
+save();
+update();
+closeAll();
+}
+
+function openCart(){
+document.getElementById("cart").style.display="flex";
+document.getElementById("list").innerHTML=
+cart.map((c,i)=>`• ${c} <button onclick="remove(${i})">Usuń</button>`).join("<br>")||"pusto";
+}
+
+function remove(i){
+cart.splice(i,1);
+save();
+update();
+openCart();
+}
+
+function checkout(){
+if(cart.length==0){alert("Koszyk pusty");return;}
+document.getElementById("checkout").style.display="flex";
+}
+
+function order(){
+let n=document.getElementById("name").value;
+let a=document.getElementById("address").value;
+let p=document.getElementById("phone").value;
+
+if(!n||!a||!p){
+alert("Uzupełnij dane");return;
+}
+
+window.location.href="https://instagram.com/Endix";
+}
+
+function login(){
+logged="true";
+save();
+update();
+alert("Pomyślnie zalogowano ✔");
+}
+
+function openAccount(){document.getElementById("account").style.display="flex";update();}
+function openContact(){document.getElementById("contact").style.display="flex";}
+function openReg(){document.getElementById("reg").style.display="flex";}
+
+function closeAll(){
+document.querySelectorAll(".modal").forEach(m=>m.style.display="none");
+}
+
+window.onclick=(e)=>{
+document.querySelectorAll(".modal").forEach(m=>{
+if(e.target==m)m.style.display="none";
+});
+}
+
+</script>
+
+</body>
+</html>
